@@ -1,0 +1,16 @@
+# .dockerignore - Docker image ichiga tushmasligi kerak bo'lgan maxfiy va og'ir fayllar
+.env
+.env.*
+!.env.example
+venv/
+*.db
+*.sqlite*
+logs/
+storage/temp/
+storage/*.json
+storage/*.db
+__pycache__/
+*.pyc
+.git/
+.vscode/
+AUDIT_REPORT.md

@@ -1,0 +1,19 @@
+# =========================================================
+# TelePoster Pro - Qotirilgan (Pinned) Kutubxonalar Ro'yxati
+# =========================================================
+
+aiogram==3.31.0
+aiohttp==3.14.5
+aiofiles==25.1.0
+aiosqlite==0.22.1
+APScheduler==3.11.3
+google-genai==2.33.0
+imageio-ffmpeg==0.6.0
+python-dotenv==1.2.4
+yt-dlp>=2026.10.26
+colorama==0.4.6
+pillow>=11.3.0
+instagrapi==3.2.2
+google-api-python-client>=2.201.0
+google-auth-oauthlib>=1.5.0
+google-auth-httplib2>=0.4.4

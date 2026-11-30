@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  teleposter:
+    build: .
+    container_name: teleposter_pro
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./storage:/app/storage
+      - ./logs:/app/logs
+    environment:
+      - TZ=Asia/Tashkent

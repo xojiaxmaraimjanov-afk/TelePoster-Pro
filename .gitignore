@@ -1,0 +1,66 @@
+# ==========================================
+# TelePoster Pro - Git Ignore Configuration
+# ==========================================
+
+# Xavfsizlik: Maxfiy kalitlar va tokenlar (Aslo GitHubga chiqmasin)
+.env
+.env.*
+!.env.example
+*.env
+*.key
+*.pem
+client_secrets.json
+youtube_token.json
+instagram_session.json
+
+# Python muhiti va kesh fayllar
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Ma'lumotlar bazasi va saqlash fayllari
+storage/*.db
+storage/*.db-shm
+storage/*.db-wal
+storage/*.sqlite
+storage/*.sqlite3
+storage/*.json
+!storage/.gitkeep
+storage/temp/*
+!storage/temp/.gitkeep
+storage/clips/*
+!storage/clips/.gitkeep
+storage/backups/*
+!storage/backups/.gitkeep
+*.session
+*.session-journal
+
+# Jurnallar (Logs)
+logs/*
+!logs/.gitkeep
+*.log
+
+# Yuklangan va vaqtinchalik video/audio fayllar
+temp/
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.part
+*.ytdl
+
+# Muharrir va tizim fayllari
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
