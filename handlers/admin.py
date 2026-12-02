@@ -734,11 +734,12 @@ async def handle_post_movie(message: Message, bot: Bot):
 
         # 4. REVIEW yoki AUTO rejimida yuborish
         keyboard = get_review_keyboard(video_id, watch_url=movie_data["url"])
+        dur_text = movie_data.get("duration_str", "Noma'lum")
         review_text = (
             f"🍿 <b>TO'LIQ KINO ANOSI (MODERATSIYA)</b>\n\n"
             f"📌 <b>Asl sarlavha:</b> {movie_data['title']}\n"
             f"🔢 <b>Kino kodi:</b> <code>{movie_code}</code>\n"
-            f"⏱ <b>Davomiyligi:</b> {movie_data.get('duration_str', 'Noma\'lum')}\n\n"
+            f"⏱ <b>Davomiyligi:</b> {dur_text}\n\n"
             f"<b>AI Matni:</b>\n{caption}"
         )
 

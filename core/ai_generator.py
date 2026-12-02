@@ -165,7 +165,7 @@ POSTNING STRUKTURASI:
 
 {code_line}🎭 <b>Janri:</b> {genres or 'Jangari / Triller'}
 ⭐ <b>Reyting:</b> {f'⭐️ {rating}/10' if rating else '⭐️ 8.4/10'}
-⏱ <b>Davomiyligi:</b> {duration_str or 'To\'liq film'}
+⏱ <b>Davomiyligi:</b> {duration_str or "To'liq film"}
 🌍 <b>Holati:</b> Premyera / O'zbek tilida
 🎞 <b>Sifati:</b> Full HD 1080p
 

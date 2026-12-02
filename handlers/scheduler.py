@@ -320,11 +320,12 @@ class AutoPosterScheduler:
             else:
                 # REVIEW rejimi: adminga tasdiqlash uchun yuborish
                 keyboard = get_review_keyboard(video_id, watch_url=movie["url"])
+                dur_text = movie.get("duration_str", "Noma'lum")
                 review_text = (
                     f"⏰ <b>CRON REJA: TO'LIQ KINO (MODERATSIYA)</b>\n\n"
                     f"📌 <b>Asl sarlavha:</b> {movie['title']}\n"
                     f"🔢 <b>Kino kodi:</b> <code>{movie_code}</code>\n"
-                    f"⏱ <b>Davomiyligi:</b> {movie.get('duration_str', 'Noma\'lum')}\n\n"
+                    f"⏱ <b>Davomiyligi:</b> {dur_text}\n\n"
                     f"<b>AI Matni:</b>\n{caption}"
                 )
                 if poster_path and poster_path.exists():
