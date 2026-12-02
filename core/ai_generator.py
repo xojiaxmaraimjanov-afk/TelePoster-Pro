@@ -5,9 +5,12 @@ Bosqich 4 talablari: Telegram (1024 belgigacha), Instagram (2200 belgigacha) che
 import os
 import re
 import asyncio
+import logging
 from typing import Optional, Dict, Any
 from config.settings import settings
 from config.hashtags import get_random_hashtags
+
+logger = logging.getLogger("TelePoster.AI")
 
 try:
     from google import genai
@@ -61,6 +64,10 @@ class AICaptionEngine:
     """Gemini AI yordamida professional Telegram va Instagram post matnlarini yaratuvchi klass"""
 
     def __init__(self):
+        self.reinitialize()
+
+    def reinitialize(self):
+        """API kaliti o'zgarganda Gemini mijozini qayta yaratadi"""
         self.api_key = settings.GEMINI_API_KEY
         self.client = None
         if self.api_key and HAS_GENAI and self.api_key != "YOUR_GEMINI_API_KEY_HERE":
@@ -70,7 +77,7 @@ class AICaptionEngine:
                     http_options={"timeout": 12000}
                 )
             except Exception as e:
-                print(f"[AI Engine] Client yaratishda xatolik: {e}")
+                logger.warning(f"Gemini client yaratishda xatolik: {e}")
 
     def _call_gemini_with_fallback(self, prompt: str) -> Optional[str]:
         """Gemini modellarini navbatma-navbat sinab ko'radi (tezkor Flash modellar birinchi)"""
@@ -81,6 +88,7 @@ class AICaptionEngine:
             "gemini-flash-latest",
             "gemini-flash-lite-latest",
             "gemini-3.8-flash",
+            "gemini-2.5-flash",
         ]
         for m in models_to_try:
             try:
@@ -90,7 +98,8 @@ class AICaptionEngine:
                 )
                 if response and response.text:
                     return response.text.strip()
-            except Exception:
+            except Exception as e:
+                logger.warning(f"Gemini ({m}) chaqiruvida xatolik: {e}")
                 continue
         return None
 

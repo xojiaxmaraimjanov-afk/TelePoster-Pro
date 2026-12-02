@@ -2659,7 +2659,8 @@ async def cmd_set_gemini(message: Message):
         return
 
     youtube_ai.update_api_key(key)
-    await message.answer("✅ <b>Gemini 2.5 Flash API kaliti muvaffaqiyatli saqlandi va faollashtirildi!</b>", parse_mode="HTML")
+    ai_caption_engine.reinitialize()
+    await message.answer("✅ <b>Gemini AI API kaliti barcha modullarda saqlandi va faollashtirildi!</b>", parse_mode="HTML")
 
 
 @router.message(Command("premium"))
@@ -3523,24 +3524,6 @@ async def cmd_set_mode(message: Message):
     settings.update_env_variable("POST_MODE", new_mode)
     settings.POST_MODE = new_mode
     await message.answer(f"✅ Rejim <b>{new_mode}</b> ga o'zgardi!", parse_mode="HTML")
-
-
-@router.message(Command("set_gemini"))
-async def cmd_set_gemini(message: Message):
-    """Gemini API kalitini saqlash"""
-    if settings.ADMIN_ID and message.from_user.id != settings.ADMIN_ID:
-        return
-
-    args = message.text.split(maxsplit=1)
-    if len(args) < 2:
-        await message.answer("Kiriting: <code>/set_gemini AIzaSy...</code>", parse_mode="HTML")
-        return
-
-    api_key = args[1].strip()
-    settings.update_env_variable("GEMINI_API_KEY", api_key)
-    settings.GEMINI_API_KEY = api_key
-    ai_caption_engine.__init__()
-    await message.answer("✅ Gemini API yangilandi!", parse_mode="HTML")
 
 
 @router.message(Command("test_ig"))

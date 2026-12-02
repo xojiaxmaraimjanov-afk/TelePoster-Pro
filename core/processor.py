@@ -2,11 +2,15 @@
 TelePoster Pro - Video Ishlov Moduli (Media Processor)
 Bosqich 2 talablari: 1080x1920 (9:16), H.264 + AAC, 90s gacha qisqartirish, Watermark va xavfsiz tozalash
 """
+import os
 import shutil
 import asyncio
+import logging
 from pathlib import Path
 from typing import Optional
 from config.settings import settings
+
+logger = logging.getLogger("TelePoster.Processor")
 
 
 class MediaProcessor:
@@ -43,6 +47,16 @@ class MediaProcessor:
             .replace("%", "\\%")
         )
 
+    @staticmethod
+    def _ffmpeg_threads() -> str:
+        """Bulutli serverda (512 MB RAM) OOM oldini olish uchun oqimlar sonini moslaydi"""
+        custom = os.getenv("FFMPEG_THREADS", "").strip()
+        if custom.isdigit() and int(custom) >= 0:
+            return custom
+        if os.getenv("PORT") or os.getenv("RENDER"):
+            return "2"
+        return "0"
+
     async def add_watermark(self, input_video_path: Path, watermark_text: str = None) -> Path:
         """
         Video faylning pastki o'ng burchagiga kanal nomini (watermark) qo'shadi.
@@ -53,7 +67,7 @@ class MediaProcessor:
 
         ffmpeg_bin = self._find_ffmpeg()
         if not ffmpeg_bin:
-            print("[MediaProcessor] Diqqat: FFmpeg tizimda topilmadi. Video asl holatida yuboriladi.")
+            logger.warning("FFmpeg tizimda topilmadi. Video asl holatida yuboriladi.")
             return input_video_path
 
         text = watermark_text or settings.WATERMARK_TEXT
@@ -83,7 +97,7 @@ class MediaProcessor:
             "-pix_fmt", "yuv420p",
             "-crf", "24",
             "-preset", "superfast",
-            "-threads", "0",
+            "-threads", self._ffmpeg_threads(),
             "-c:a", "copy",
             str(output_path)
         ]
@@ -100,17 +114,17 @@ class MediaProcessor:
                 process.kill()
                 await process.wait()
                 self.cleanup_file(output_path)
-                print("[MediaProcessor Watermark] Xatolik: FFmpeg render vaqti 300 soniyadan oshib ketdi va to'xtatildi.")
+                logger.error("FFmpeg watermark render vaqti 300 soniyadan oshib ketdi va to'xtatildi.")
                 return input_video_path
 
             if process.returncode == 0 and output_path.exists() and output_path.stat().st_size > 0:
                 return output_path
             else:
                 err_msg = stderr.decode(errors="ignore") if stderr else "Noma'lum FFmpeg xatosi"
-                print(f"[MediaProcessor Watermark] Ogohlantirish: {err_msg[:200]}")
+                logger.warning(f"Watermark FFmpeg ogohlantirish: {err_msg[:200]}")
                 return input_video_path
         except Exception as e:
-            print(f"[MediaProcessor] Watermark qo'yishda xatolik: {e}")
+            logger.error(f"Watermark qo'yishda xatolik: {e}")
             return input_video_path
 
     async def prepare_reel_video(self, input_video_path: Path, watermark_text: str = None) -> Path:
@@ -155,7 +169,7 @@ class MediaProcessor:
             "-pix_fmt", "yuv420p",
             "-crf", "24",
             "-preset", "superfast",
-            "-threads", "0",
+            "-threads", self._ffmpeg_threads(),
             "-c:a", "aac",
             "-b:a", "128k",
             "-movflags", "+faststart",
@@ -174,17 +188,17 @@ class MediaProcessor:
                 process.kill()
                 await process.wait()
                 self.cleanup_file(output_path)
-                print("[MediaProcessor Reels] Xatolik: FFmpeg reels render vaqti 300 soniyadan oshib ketdi va to'xtatildi.")
+                logger.error("FFmpeg reels render vaqti 300 soniyadan oshib ketdi va to'xtatildi.")
                 return input_video_path
 
             if process.returncode == 0 and output_path.exists() and output_path.stat().st_size > 0:
                 return output_path
             else:
                 err_msg = stderr.decode(errors="ignore") if stderr else "FFmpeg reels render xatosi"
-                print(f"[MediaProcessor Reels] FFmpeg xatoligi: {err_msg[:200]}")
+                logger.warning(f"Reels FFmpeg xatoligi: {err_msg[:200]}")
                 return input_video_path
         except Exception as e:
-            print(f"[MediaProcessor Reels] Xatolik: {e}")
+            logger.error(f"Reels ishlovida xatolik: {e}")
             return input_video_path
 
     @staticmethod
@@ -211,7 +225,7 @@ class MediaProcessor:
 
                 path.unlink(missing_ok=True)
         except Exception as e:
-            print(f"[Cleanup Error] Faylni o'chirishda ogohlantirish: {e}")
+            logger.warning(f"Vaqtinchalik faylni o'chirishda ogohlantirish: {e}")
 
 
 processor = MediaProcessor()

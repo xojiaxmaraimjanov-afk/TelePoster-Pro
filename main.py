@@ -116,6 +116,7 @@ async def start_health_server(port: int, started_at: float, health_state: dict) 
 
     app.router.add_get("/", handle_health)
     app.router.add_get("/health", handle_health)
+    app.router.add_get("/status", handle_health)
 
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()

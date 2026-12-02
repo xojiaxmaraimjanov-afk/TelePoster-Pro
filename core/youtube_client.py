@@ -34,6 +34,23 @@ class YouTubeManager:
         self._channel_info_cache: Optional[Tuple[bool, Dict[str, Any]]] = None
         self._channel_info_cache_ts: float = 0.0
         self._refresh_task: Optional[asyncio.Task] = None
+        self._restore_json_from_env()
+
+    def _restore_json_from_env(self):
+        """Bulutli serverda (Render/Docker) env o'zgaruvchilaridan YouTube JSON fayllarini tiklash"""
+        STORAGE_DIR.mkdir(parents=True, exist_ok=True)
+        for env_key, target_path in (
+            ("YOUTUBE_CLIENT_SECRETS_JSON", self.credentials_file),
+            ("YOUTUBE_TOKEN_JSON", self.token_file),
+        ):
+            raw_json = os.getenv(env_key, "").strip()
+            if raw_json and not target_path.exists():
+                try:
+                    json.loads(raw_json)
+                    target_path.write_text(raw_json, encoding="utf-8")
+                    logger.info(f"YouTube: {target_path.name} muhit o'zgaruvchisidan tiklandi.")
+                except Exception as e:
+                    logger.warning(f"YouTube {env_key} JSON formatida xato: {e}")
 
     def is_configured(self) -> bool:
         """Kanal ulanganligini tekshirish (token mavjudligi)"""
