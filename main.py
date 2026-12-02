@@ -2,11 +2,14 @@
 TelePoster Pro - Asosiy Ishga Tushiruvchi Fayl (Main Entrypoint)
 Telegram Bot + Auto-Poster Scheduler + Core Engine
 """
+import os
 import sys
+import time
 import asyncio
 import logging
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
+from aiohttp import web
 
 # Windows konsolida UTF-8 (emojilar) xatosiz chiqishi uchun
 if sys.platform == "win32":
@@ -98,8 +101,36 @@ def prevent_sleep():
             logger.warning(f"Anti-sleep sozlamasida xatolik: {e}")
 
 
+async def start_health_server(port: int, started_at: float, health_state: dict) -> web.AppRunner:
+    """Bulutli serverlar (Render/Koyeb/HF) uchun yengil HTTP healthcheck serveri"""
+    app = web.Application()
+
+    async def handle_health(request: web.Request) -> web.Response:
+        return web.json_response({
+            "status": "ok",
+            "service": "teleposter-pro",
+            "bot_ready": health_state.get("bot_ready", False),
+            "bot_username": health_state.get("bot_username", ""),
+            "uptime_seconds": int(time.time() - started_at),
+        })
+
+    app.router.add_get("/", handle_health)
+    app.router.add_get("/health", handle_health)
+
+    runner = web.AppRunner(app, access_log=None)
+    await runner.setup()
+    site = web.TCPSite(runner, host="0.0.0.0", port=port)
+    await site.start()
+    logger.info(f"HTTP Healthcheck server ishga tushdi: http://0.0.0.0:{port}/health")
+    return runner
+
+
 async def main():
     """Asosiy asinxron ishga tushirish funksiyasi"""
+    started_at = time.time()
+    health_state = {"bot_ready": False, "bot_username": ""}
+    health_runner: web.AppRunner | None = None
+
     print_banner()
     prevent_sleep()
 
@@ -120,6 +151,14 @@ async def main():
     # 2.1. Adminlar keshini yangilash
     from handlers.admin import refresh_active_admin_ids
     await refresh_active_admin_ids()
+
+    # 2.2. Agar bulutli muhit PORT bergan bo'lsa (Render/Koyeb/HF), HTTP healthcheck serverini yoqish
+    port_raw = os.getenv("PORT", "").strip()
+    if port_raw.isdigit() and int(port_raw) > 0:
+        try:
+            health_runner = await start_health_server(int(port_raw), started_at, health_state)
+        except Exception as health_err:
+            logger.warning(f"HTTP Healthcheck serverni ochishda xatolik: {health_err}")
 
     # 3. Temp papkasidagi eski qoldiqlarni xavfsiz tozalash
     try:
@@ -157,6 +196,8 @@ async def main():
     for attempt in range(1, 6):
         try:
             me = await bot.get_me()
+            health_state["bot_ready"] = True
+            health_state["bot_username"] = f"@{me.username}" if me.username else str(me.id)
             logger.info(f"✅ Botga muvaffaqiyatli ulandi: @{me.username} (ID: {me.id})")
             break
         except Exception as e:
@@ -202,6 +243,8 @@ async def main():
     finally:
         logger.info("Tizim to'xtatilmoqda...")
         scheduler_service.stop()
+        if health_runner is not None:
+            await health_runner.cleanup()
         await bot.session.close()
         await db_manager.close()
         logger.info("Bot to'xtatildi.")
