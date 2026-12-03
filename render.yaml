@@ -17,10 +17,20 @@ services:
       - key: POST_MODE
         value: AUTO
       - key: CONTENT_TYPE
-        value: MIXED
+        value: MOVIES
+      - key: DAILY_POST_LIMIT
+        value: "99999"
+      - key: SCRAPE_INTERVAL_MINUTES
+        value: "180"
+      - key: ACTIVE_HOURS_START
+        value: "0"
+      - key: ACTIVE_HOURS_END
+        value: "24"
       - key: ALLOW_VIDEO_DOWNLOAD
         value: "true"
       - key: ENABLE_WATERMARK
         value: "true"
+      - key: WATERMARK_TEXT
+        value: "@kino_goldiz"
       - key: TZ
         value: Asia/Tashkent

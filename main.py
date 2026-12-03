@@ -174,11 +174,22 @@ async def main():
 
     # 4. Bot (tezroq session va keng timeout) va Dispatcher yaratish
     session = AiohttpSession(timeout=60)
-    bot = Bot(
-        token=settings.BOT_TOKEN,
-        session=session,
-        default=DefaultBotProperties(parse_mode=ParseMode.HTML)
-    )
+    try:
+        bot = Bot(
+            token=settings.BOT_TOKEN,
+            session=session,
+            default=DefaultBotProperties(parse_mode=ParseMode.HTML)
+        )
+    except Exception as tok_err:
+        logger.error(
+            f"❌ BOT_TOKEN yaroqsiz ({tok_err})! Render -> Environment bo'limida BOT_TOKEN qiymatini "
+            f"faqat '123456789:ABC...' shaklida to'g'ri kiriting (hozirgi uzunligi: {len(settings.BOT_TOKEN)})."
+        )
+        await session.close()
+        if health_runner is not None:
+            await health_runner.cleanup()
+        await db_manager.close()
+        sys.exit(1)
     dp = Dispatcher()
 
     @dp.errors()

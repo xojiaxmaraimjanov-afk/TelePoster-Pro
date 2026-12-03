@@ -25,9 +25,24 @@ else:
     load_dotenv()
 
 
+def _clean_env(env_var: str, default: str = "") -> str:
+    """Muhit o'zgaruvchisini bo'sh joy, qo'shtirnoq va tasodifiy 'KEY=' prefiksidan tozalaydi"""
+    val = os.getenv(env_var, default).strip()
+    if not val:
+        return default
+    if len(val) >= 2 and ((val[0] == '"' and val[-1] == '"') or (val[0] == "'" and val[-1] == "'")):
+        val = val[1:-1].strip()
+    prefix_match = re.match(rf"^{re.escape(env_var)}\s*=\s*(.+)$", val, flags=re.IGNORECASE)
+    if prefix_match:
+        val = prefix_match.group(1).strip()
+    if len(val) >= 2 and ((val[0] == '"' and val[-1] == '"') or (val[0] == "'" and val[-1] == "'")):
+        val = val[1:-1].strip()
+    return val
+
+
 def _safe_int(env_var: str, default: int) -> int:
     """Xatoliksiz butun songa o'tkazish (bo'sh yoki noto'g'ri qiymatda default qaytaradi)"""
-    val = os.getenv(env_var, "").strip()
+    val = _clean_env(env_var, "")
     if not val:
         return default
     try:
@@ -38,7 +53,7 @@ def _safe_int(env_var: str, default: int) -> int:
 
 def _safe_bool(env_var: str, default: bool) -> bool:
     """Xatoliksiz mantiqiy (bool) qiymatga o'tkazish"""
-    val = os.getenv(env_var, "").strip().lower()
+    val = _clean_env(env_var, "").lower()
     if not val:
         return default
     return val in ("true", "1", "yes", "y", "ha")
@@ -48,22 +63,22 @@ class Settings:
     """Ilova parametrlarini xavfsiz boshqarish klassi"""
 
     # Telegram sozlamalari
-    BOT_TOKEN: str = os.getenv("BOT_TOKEN", "").strip()
-    CHANNEL_ID: str = os.getenv("CHANNEL_ID", "").strip()
+    BOT_TOKEN: str = _clean_env("BOT_TOKEN", "")
+    CHANNEL_ID: str = _clean_env("CHANNEL_ID", "")
     ADMIN_ID: int = _safe_int("ADMIN_ID", 0)
-    ADMIN_USERNAME: str = os.getenv("ADMIN_USERNAME", "@xojiaxmad_01").strip()
+    ADMIN_USERNAME: str = _clean_env("ADMIN_USERNAME", "@xojiaxmad_01")
 
     # Ishlash rejimi: "REVIEW" (admin tasdiqlashi) yoki "AUTO" (to'g'ridan-to'g'ri kanalga)
-    POST_MODE: str = os.getenv("POST_MODE", "REVIEW").upper().strip()
+    POST_MODE: str = _clean_env("POST_MODE", "REVIEW").upper()
 
     # AI (Gemini) API kaliti
-    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "").strip()
+    GEMINI_API_KEY: str = _clean_env("GEMINI_API_KEY", "")
 
     # AI Avtopilot (Telegram va YouTube kanallarini mustaqil tahlil qilib yuritish)
-    AI_AUTOPILOT_ENABLED: bool = os.getenv("AI_AUTOPILOT_ENABLED", "true").lower() in ("true", "1", "yes")
+    AI_AUTOPILOT_ENABLED: bool = _safe_bool("AI_AUTOPILOT_ENABLED", True)
 
     # TMDB API kaliti (Rasmiy kinolar bazasi, afisha va treylerlar)
-    TMDB_API_KEY: str = os.getenv("TMDB_API_KEY", "").strip()
+    TMDB_API_KEY: str = _clean_env("TMDB_API_KEY", "")
 
     # Rejalashtiruvchi sozlamalari (xavfsiz standartlar)
     SCRAPE_INTERVAL_MINUTES: int = _safe_int("SCRAPE_INTERVAL_MINUTES", 140)
@@ -72,32 +87,32 @@ class Settings:
     ACTIVE_HOURS_END: int = _safe_int("ACTIVE_HOURS_END", 23)
 
     # Kontent turi: "MIXED" (Ikkalasi navbatma-navbat), "MOVIES" (Faqat to'liq kino), "SHORTS" (Faqat qisqa video)
-    CONTENT_TYPE: str = os.getenv("CONTENT_TYPE", "MIXED").upper().strip()
+    CONTENT_TYPE: str = _clean_env("CONTENT_TYPE", "MIXED").upper()
 
     # Qidiruv kalit so'zlari
-    _raw_keywords = os.getenv("SEARCH_KEYWORDS", "kinolar,tarjima kinolar,yangi filmlar,kino premyera")
+    _raw_keywords = _clean_env("SEARCH_KEYWORDS", "kinolar,tarjima kinolar,yangi filmlar,kino premyera")
     SEARCH_KEYWORDS: list[str] = [k.strip() for k in _raw_keywords.split(",") if k.strip()]
 
     # Video Watermark va Mualliflik huquqi xavfsizligi
     ALLOW_VIDEO_DOWNLOAD: bool = _safe_bool("ALLOW_VIDEO_DOWNLOAD", False)
-    WATERMARK_TEXT: str = os.getenv("WATERMARK_TEXT", "@kino_goldiz").strip()
+    WATERMARK_TEXT: str = _clean_env("WATERMARK_TEXT", "@kino_goldiz")
     ENABLE_WATERMARK: bool = _safe_bool("ENABLE_WATERMARK", True)
 
     # Instagram sozlamalari (Reels Cross-posting)
     INSTAGRAM_ENABLED: bool = _safe_bool("INSTAGRAM_ENABLED", False)
-    INSTAGRAM_USERNAME: str = os.getenv("INSTAGRAM_USERNAME", "").strip()
-    INSTAGRAM_PASSWORD: str = os.getenv("INSTAGRAM_PASSWORD", "").strip()
-    INSTAGRAM_SESSION_ID: str = os.getenv("INSTAGRAM_SESSION_ID", "").strip()
+    INSTAGRAM_USERNAME: str = _clean_env("INSTAGRAM_USERNAME", "")
+    INSTAGRAM_PASSWORD: str = _clean_env("INSTAGRAM_PASSWORD", "")
+    INSTAGRAM_SESSION_ID: str = _clean_env("INSTAGRAM_SESSION_ID", "")
     INSTAGRAM_AUTO_POST: bool = _safe_bool("INSTAGRAM_AUTO_POST", False)
     INSTAGRAM_DAILY_LIMIT: int = _safe_int("INSTAGRAM_DAILY_LIMIT", 5)
     INSTAGRAM_INTERVAL_MINUTES: int = _safe_int("INSTAGRAM_INTERVAL_MINUTES", 120)
     INSTAGRAM_SESSION_FILE: Path = STORAGE_DIR / "instagram_session.json"
-    INSTAGRAM_PROXY: str = os.getenv("INSTAGRAM_PROXY", "").strip()
+    INSTAGRAM_PROXY: str = _clean_env("INSTAGRAM_PROXY", "")
 
     # YouTube sozlamalari (Shorts Cross-posting)
     YOUTUBE_ENABLED: bool = _safe_bool("YOUTUBE_ENABLED", True)
     YOUTUBE_AUTO_POST: bool = _safe_bool("YOUTUBE_AUTO_POST", True)
-    YOUTUBE_CHANNEL_NAME: str = os.getenv("YOUTUBE_CHANNEL_NAME", "Kinogolduz").strip()
+    YOUTUBE_CHANNEL_NAME: str = _clean_env("YOUTUBE_CHANNEL_NAME", "Kinogolduz")
 
     # Yo'llar
     BASE_DIR = BASE_DIR
